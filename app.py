@@ -58,10 +58,16 @@ def _get_credential() -> Any:
     """Return a shared credential instance (API key or DefaultAzureCredential)."""
     global _credential
     if _credential is None:
+        # Agent mode requires DefaultAzureCredential (no API key support)
+        mode = os.getenv("VOICELIVE_MODE", "model")
         api_key = os.getenv("AZURE_VOICELIVE_API_KEY")
-        if api_key:
+        
+        if mode == "agent":
+            _credential = DefaultAzureCredential()
+            logger.info("Using DefaultAzureCredential (Agent mode requires Azure auth)")
+        elif api_key:
             _credential = AzureKeyCredential(api_key)
-            logger.info("Using API key credential")
+            logger.info("Using API key credential (Model mode)")
         else:
             _credential = DefaultAzureCredential()
             logger.info("Using DefaultAzureCredential")
